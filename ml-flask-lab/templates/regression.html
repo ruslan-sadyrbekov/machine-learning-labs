@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Regression | Machine Learning Playground</title>
+</head>
+<body>
+    <h1>Machine Learning Playground</h1>
+    <h2>Regression — simulated apartment prices</h2>
+    <p><a href="{{ url_for('index') }}">Choose another problem</a></p>
+    <p>Educational estimates from archived listings; area is the only feature.</p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    {% if warning %}<p role="status">{{ warning }}</p>{% endif %}
+    {% if metrics %}<p>Holdout MAE: ${{ '{:,.0f}'.format(metrics.mae_usd) }}; median baseline: ${{ '{:,.0f}'.format(metrics.baseline_mae_usd) }}.</p>{% endif %}
+    <h3>Predict price</h3>
+    <form action="{{ url_for('predict') }}" method="post">
+        <input type="hidden" name="problem" value="{{ problem }}">
+        <label>Area (m²) <input type="number" name="area" min="0.01" step="any" required></label>
+        <button type="submit">Predict</button>
+    </form>
+    {% if prediction %}<p><strong>{{ prediction }}</strong></p>{% endif %}
+    <h3>Dataframe</h3>
+    {{ df | safe }}
+    <details><summary>Description</summary>{{ info | safe }}</details>
+    <h3>Plot</h3>
+    <form action="{{ url_for('axes') }}" method="post">
+        <input type="hidden" name="problem" value="{{ problem }}">
+        <label>X <select name="x_column" required>{% for col in x_columns %}<option value="{{ col }}" {% if col == x_column %}selected{% endif %}>{{ col }}</option>{% endfor %}</select></label>
+        <label>Y <select name="y_column" required>{% for col in x_columns %}<option value="{{ col }}" {% if col == y_column %}selected{% endif %}>{{ col }}</option>{% endfor %}</select></label>
+        <button type="submit">Choose axes</button>
+    </form>
+    {% if plot %}<img src="data:image/png;base64,{{ plot }}" alt="Apartment price scatter plot" width="500" style="max-width:100%">{% endif %}
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apartment Price Predictor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Apartment Price Predictor (USD)</h1>
+        <p class="note">Demo using simulated apartments. No real market prices.</p>
+        <form action="{{ url_for('predict_func') }}" method="post">
+            <label for="rooms">Number of rooms</label>
+            <input id="rooms" type="number" name="Number_of_rooms" min="1" step="1" value="{{ values[0] if values else '' }}" required>
+            <label for="area">Area in m²</label>
+            <input id="area" type="number" name="Area_in_m2" min="0.1" step="any" value="{{ values[1] if values else '' }}" required>
+            <label for="floor">Floor</label>
+            <input id="floor" type="number" name="Floor" min="0" step="1" value="{{ values[2] if values else '' }}" required>
+            <input type="submit" value="Predict">
+        </form>
+        {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+        {% if prediction %}<p class="result">{{ prediction }}</p>{% endif %}
+        {% if warning %}<p class="note" role="status">{{ warning }}</p>{% endif %}
+    </div>
+</body>
+</html>

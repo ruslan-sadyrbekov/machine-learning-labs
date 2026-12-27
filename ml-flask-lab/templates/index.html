@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machine Learning Playground</title>
+</head>
+<body>
+    <h1>Machine Learning Playground</h1>
+    <p>Explore an Iris classification task or area-based apartment price regression.</p>
+    <form action="{{ url_for('choose') }}" method="post">
+        <label for="problem">Problem</label>
+        <select id="problem" name="problem" required>
+            <option value="" disabled selected>Choose a problem</option>
+            {% for item in problems %}<option value="{{ item }}">{{ item }}</option>{% endfor %}
+        </select>
+        <button type="submit">Choose problem</button>
+    </form>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+</body>
+</html>
