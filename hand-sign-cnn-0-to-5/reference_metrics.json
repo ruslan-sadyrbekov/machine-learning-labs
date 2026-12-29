@@ -1,0 +1,79 @@
+{
+  "audit": {
+    "original_sizes": [
+      864,
+      216,
+      120
+    ],
+    "test_matches_in_train": 10,
+    "test_matches_in_validation": 2,
+    "unique_sizes": [
+      813,
+      212,
+      119
+    ],
+    "removed": 56
+  },
+  "train": 813,
+  "validation": 212,
+  "test": 119,
+  "seed": 42,
+  "best_epoch": 34,
+  "epochs": 35,
+  "validation_loss": 0.5905612111091614,
+  "correct": 100,
+  "test_accuracy": 0.8403361344537815,
+  "majority_class": 2,
+  "majority_accuracy": 0.16806722689075632,
+  "matrix_true_by_predicted": [
+    [
+      17,
+      0,
+      0,
+      2,
+      0,
+      0
+    ],
+    [
+      0,
+      19,
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      2,
+      3,
+      14,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      17,
+      0,
+      3
+    ],
+    [
+      1,
+      0,
+      0,
+      2,
+      15,
+      2
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      2,
+      18
+    ]
+  ],
+  "tensorflow": "2.15.1"
+}

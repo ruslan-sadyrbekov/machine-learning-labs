@@ -1,11 +1,20 @@
 import json
 import unittest
+
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestRegressor
-from run import BASE, FEATURES, TARGET, clean_data, split_data, regression_metrics
 from app import app
+from run import (
+    BASE,
+    FEATURES,
+    TARGET,
+    clean_data,
+    evaluate,
+    regression_metrics,
+    split_data,
+)
+from sklearn.ensemble import RandomForestRegressor
 
 
 class HousePriceChecks(unittest.TestCase):
@@ -27,6 +36,16 @@ class HousePriceChecks(unittest.TestCase):
         self.assertNotIn('Price in KGS', FEATURES)
         self.assertTrue(np.isfinite(df[FEATURES + [TARGET]].to_numpy()).all())
 
+    def test_normalized_addresses_stay_together(self):
+        source = self.raw.iloc[:2].copy()
+        source['Address'] = ['Main Street 7', '  MAIN   street 7 ']
+        source[TARGET] = [40000, 50000]
+        clean, counts = clean_data(source)
+        self.assertEqual(len(clean), 2)
+        self.assertEqual(counts['address_groups'], 1)
+        with self.assertRaisesRegex(ValueError, 'distinct addresses'):
+            evaluate(source)
+
     def test_saved_regressor_and_metrics(self):
         df, _ = clean_data(self.raw)
         train, test = split_data(df)
@@ -44,6 +63,8 @@ class HousePriceChecks(unittest.TestCase):
             for metric, value in result.items():
                 self.assertAlmostEqual(value, report[name][metric])
         self.assertEqual(report['address_group_overlap'], 0)
+        ratio = report['random_forest']['mae_usd'] / report['baseline']['mae_usd']
+        self.assertAlmostEqual(report['mae_reduction_pct'], 100 * (1 - ratio))
         self.assertFalse((BASE / 'model.pkl').exists())
 
     def test_flask_form(self):

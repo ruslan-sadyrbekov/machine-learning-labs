@@ -1,16 +1,18 @@
 """Estimate apartment listing prices with a regression model."""
-from pathlib import Path
+import argparse
 import json
+from pathlib import Path
 
 import joblib
 import matplotlib
+
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 from sklearn.dummy import DummyRegressor
 from sklearn.ensemble import RandomForestRegressor
-from sklearn.metrics import mean_absolute_error, root_mean_squared_error, r2_score
+from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from sklearn.model_selection import GroupKFold, GroupShuffleSplit, cross_val_score
 
 BASE = Path(__file__).resolve().parent
@@ -54,11 +56,12 @@ def regression_metrics(y_test, predictions):
 
 def evaluate(df):
     data, summary = clean_data(df)
+    if summary['address_groups'] < 7:
+        raise ValueError('Need at least seven distinct addresses for the holdout and five training folds.')
     train, test = split_data(data)
     X_train, y_train = train[FEATURES], train[TARGET]
     X_test, y_test = test[FEATURES], test[TARGET]
     groups = train['address_group']
-    # Price is a continuous value, so use a regressor instead of the old classifier.
     model = RandomForestRegressor(random_state=0, n_estimators=100, n_jobs=1)
     baseline = DummyRegressor(strategy='median')
     cv = GroupKFold(n_splits=5)
@@ -79,12 +82,19 @@ def evaluate(df):
         report[name]['training_cv_mae_usd'] = float(scores.mean())
         report[name]['training_cv_mae_std_usd'] = float(scores.std())
         result[f'{name}_usd'] = predictions
+    median_mae = report['baseline']['mae_usd']
+    difference = median_mae - report['random_forest']['mae_usd']
+    report['mae_reduction_pct'] = 100 * difference / median_mae if median_mae else None
     return report, model, result
 
 
-def main():
-    df = pd.read_csv(BASE / 'Houses.csv', index_col=0)
+def main(evaluate_only=None):
+    df = pd.read_csv(evaluate_only or BASE / 'Houses.csv')
     report, model, predictions = evaluate(df)
+    if evaluate_only:
+        # A separate dataset should never replace the model used by the demo.
+        print(json.dumps(report, indent=2, allow_nan=False))
+        return
     out = BASE / 'outputs'
     out.mkdir(exist_ok=True)
     predictions.to_csv(out / 'holdout_predictions.csv', index=False)
@@ -105,4 +115,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--evaluate-only', type=Path, metavar='CSV',
+                        help='Print aggregate metrics without saving any model or predictions.')
+    main(parser.parse_args().evaluate_only)

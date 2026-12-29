@@ -1,7 +1,7 @@
 """Create example listings with repeated addresses, duplicates and a missing value."""
-from pathlib import Path
 import csv
 import random
+from pathlib import Path
 
 output = Path(__file__).with_name("Houses.csv")
 rng = random.Random(37)
