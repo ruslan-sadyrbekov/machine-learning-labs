@@ -11,7 +11,10 @@ from run import BASE, IRIS_FEATURES, HOUSE_FEATURES, load_datasets
 
 app = Flask(__name__)
 PROBLEMS = ['Regression', 'Classification']
-DATASETS, _ = load_datasets()
+try:
+    DATASETS, _ = load_datasets()
+except FileNotFoundError:
+    DATASETS = {}
 PREDICTORS = {'Regression': HOUSE_FEATURES, 'Classification': IRIS_FEATURES}
 AXES = {'Regression': HOUSE_FEATURES + ['price_usd'], 'Classification': IRIS_FEATURES}
 
@@ -34,6 +37,12 @@ def show_problem(problem, x_column=None, y_column=None, plot=None, prediction=No
                            x_columns=AXES[problem], x_column=x_column, y_column=y_column,
                            plot=plot, prediction=prediction, error=error, warning=warning,
                            metrics=METRICS.get(problem))
+
+
+@app.before_request
+def check_demo_data():
+    if request.endpoint in {'index', 'choose', 'axes', 'predict'} and not DATASETS:
+        return render_template('missing.html'), 503
 
 
 @app.route('/')
