@@ -13,7 +13,20 @@ An apartment building can appear in several listings. I kept all listings with t
 | Training median | $27,801 | $48,309 |
 | Random forest | $15,960 | $29,307 |
 
-On this split, the forest reduced mean absolute error by **42.6%**. I would use this as a first estimate only. A model without location cannot distinguish similar flats in different neighbourhoods. These are historical asking prices. I have no completed sale prices or reliable dates to test how well it works today.
+The forest reduced mean absolute error by **42.6%** against the overall median on this split. A stronger baseline changes the conclusion.
+
+![Mean absolute error on 123 held-out listings](errors.svg)
+
+### Is floor area enough?
+
+Multiplying floor area by the training median price per square metre gives **$13,130 MAE**. The forest had **$15,960 MAE**. The area rule won on 26 of 30 additional address-group splits. These splits overlap, so they are exploratory checks. They do not provide 30 independent estimates of future performance.
+
+[Aggregated errors](comparison.csv) include the original split (seed 0), five grouped folds inside its training portion and seeds 1 through 30. The [comparison script](compare_area.py) requires the original 500-row file with its index column. The raw addresses are excluded. The public demo uses a separate synthetic dataset.
+
+~~~sh
+python compare_area.py --houses path/to/Houses.csv --out results
+~~~
+ A model without location cannot distinguish similar flats in different neighbourhoods. These are historical asking prices. I have no completed sale prices or reliable dates to test how well it works today.
 
 ## Try it with fictional listings
 

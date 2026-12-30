@@ -17,6 +17,8 @@ I split off validation from the original training file by class before removing 
 
 ## What the model confused
 
+![Counts by class after removing duplicate images](confusion.svg)
+
 The CNN classified **100 of 119 images correctly (84.0%)**. Always predicting the most frequent training class would get 20 right (16.8%). Each row below shows one actual sign. The columns show the network's predictions.
 
 | Actual / predicted | 0 | 1 | 2 | 3 | 4 | 5 |

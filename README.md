@@ -2,6 +2,12 @@
 
 I compare models against simple baselines and keep the evaluation data separate from training. The examples below include negative results, scripts for reproducing the experiments and small exercises in Python.
 
+## Two examples
+
+[Hand sign recognition](hand-sign-cnn-0-to-5/) checks for the same photo in different splits. The CNN got 100 of 119 test images right. I can inspect the mistakes by class in the [interactive demo](https://ruslan-sadyrbekov.github.io/#signs).
+
+[Apartment prices](house-price-prediction-kg/) compares the forest with a simple rule based on price per square metre. The 123 test listings all come from addresses outside the training set.
+
 ## Projects
 
 | Project | What to try |
